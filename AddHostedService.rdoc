@@ -14,7 +14,7 @@ public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
 }
 ```
 
-```
+```csharp
 public class MyManagerService : BackgroundService
 {
     private readonly IHubContext<SignalHub> _hub;
