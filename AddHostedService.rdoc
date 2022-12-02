@@ -1,0 +1,47 @@
+```csharp
+public static void Main(string[] args)
+{   
+    CreateWebHostBuilder(args).Build().Run();
+}
+
+public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
+    WebHost.CreateDefaultBuilder(args)
+    .UseUrls("http://localhost:52233/")
+    .ConfigureServices((services) => {
+        services.AddHostedService<MyManagerService>();
+    })  
+    .UseStartup<App>();
+}
+```
+
+```
+public class MyManagerService : BackgroundService
+{
+    private readonly IHubContext<SignalHub> _hub;
+
+    public GracePeriodManagerService(IHubContext<SignalHub> hub)
+    {
+        _hub = hub;
+    }
+
+    private async void SendThreadAsync()
+    {
+        while (true)
+        {
+            Thread.Sleep(10000);
+            var data = new Message
+            {
+                Name = "Git",
+                Text = "Hub\n" + DateTime.Now.ToString()
+            };
+            await _hub.Clients.All.SendNotInheritedMessageAsync(data);
+        }
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        Thread thread = new(new ThreadStart(SendThreadAsync));
+        thread.Start();
+    }
+}
+```
